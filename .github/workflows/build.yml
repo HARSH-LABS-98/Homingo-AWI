@@ -1,4 +1,4 @@
-name: AWI Multiplatform Build
+name: AWI Flutter Build
 
 on:
   push:
@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  android-linux:
-    name: Validate, Android APK and Linux
+  android-validate:
+    name: Validate and Android APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,30 +20,41 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Generate missing native platform projects
-        run: flutter create --platforms=android,linux --org com.homingo.awi .
+      - name: Generate Android project files if missing
+        run: flutter create --platforms=android --org com.homingo.awi .
       - name: Install dependencies
         run: flutter pub get
-      - name: Analyze Dart code
+      - name: Analyze
         run: flutter analyze
-      - name: Run widget tests
+      - name: Test
         run: flutter test
-      - name: Build Android release APK
+      - name: Build release APK
         run: flutter build apk --release
-      - name: Build Linux desktop
-        run: flutter build linux --release
-      - name: Package Linux bundle
-        run: tar -czf AWI-Linux.tar.gz -C build/linux/x64/release/bundle .
       - uses: actions/upload-artifact@v4
         with:
           name: AWI-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
+  linux:
+    name: Linux desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Linux project files if missing
+        run: flutter create --platforms=linux --org com.homingo.awi .
+      - run: flutter pub get
+      - run: flutter build linux --release
+      - run: tar -czf AWI-Linux-x64.tar.gz -C build/linux/x64/release/bundle .
       - uses: actions/upload-artifact@v4
         with:
           name: AWI-Linux-x64
-          path: AWI-Linux.tar.gz
+          path: AWI-Linux-x64.tar.gz
           if-no-files-found: error
           retention-days: 14
 
@@ -56,7 +67,7 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Generate Windows project
+      - name: Generate Windows project files if missing
         run: flutter create --platforms=windows --org com.homingo.awi .
       - run: flutter pub get
       - run: flutter build windows --release
@@ -79,7 +90,7 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Generate macOS project
+      - name: Generate macOS project files if missing
         run: flutter create --platforms=macos --org com.homingo.awi .
       - run: flutter pub get
       - run: flutter build macos --release

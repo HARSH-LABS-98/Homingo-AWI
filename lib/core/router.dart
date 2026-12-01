@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'app_shell.dart';
-import 'motion.dart';
 import '../features/dashboard_screen.dart';
 import '../features/employees_screen.dart';
 import '../features/cases_screen.dart';
@@ -24,12 +23,4 @@ final router = GoRouter(
       ],
     ),
   ],
-  pageBuilder: (context, state, child) {
-    return CustomTransitionPage(
-      key: state.pageKey,
-      child: child,
-      transitionDuration: Motion.base,
-      transitionsBuilder: (context, anim, secondary, page) => Motion.fadeSlide(anim, page),
-    );
-  },
 );

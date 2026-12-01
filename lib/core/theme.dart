@@ -52,7 +52,7 @@ class AwiTheme {
         bodySmall: base.textTheme.bodySmall!.copyWith(fontSize: 13, height: 1.5, color: AwiColors.inkSoft),
         labelSmall: base.textTheme.labelSmall!.copyWith(fontSize: 11, letterSpacing: 0.8, color: AwiColors.inkFaint),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AwiColors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -97,7 +97,7 @@ class AwiTheme {
           borderSide: const BorderSide(color: AwiColors.mist),
         ),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AwiColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AwiRadii.sheet)),
       ),

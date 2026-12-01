@@ -127,32 +127,32 @@ List<AiEmployee> _seedEmployees() {
     AiEmployee(
       id: 'ops-manager', name: 'Atlas', role: 'Operations Manager', status: EmployeeStatus.active,
       currentFocus: 'Coordinating supplier delay response, line 2', tasksCompletedToday: 12, openCases: 3,
-      tools: const [ToolPermission('Schedule API', 'act'), ToolPermission('Supplier portal', 'act'), ToolPermission('ERP read-only', 'read')],
-      activity: [ActivityEntry(now.subtract(const Duration(minutes: 8)), 'Re-sequenced line 2 after Meridian ETA change'), ActivityEntry(now.subtract(const Duration(minutes: 41)), 'Opened case C-1041 for delivery disruption')],
+      tools: const [ToolPermission(name: 'Schedule API', scope: 'act'), ToolPermission(name: 'Supplier portal', scope: 'act'), ToolPermission(name: 'ERP read-only', scope: 'read')],
+      activity: [ActivityEntry(time: now.subtract(const Duration(minutes: 8)), text: 'Re-sequenced line 2 after Meridian ETA change'), ActivityEntry(time: now.subtract(const Duration(minutes: 41)), text: 'Opened case C-1041 for delivery disruption')],
     ),
     AiEmployee(
       id: 'supplier-monitor', name: 'Keel', role: 'Supplier Monitoring', status: EmployeeStatus.monitoring,
       currentFocus: 'Watching 14 inbound shipments', tasksCompletedToday: 7, openCases: 1,
-      tools: const [ToolPermission('Carrier feeds', 'read'), ToolPermission('Weather advisories', 'read'), ToolPermission('Notify ops', 'act')],
-      activity: [ActivityEntry(now.subtract(const Duration(minutes: 22)), 'Flagged Meridian ETA slip: +6h'), ActivityEntry(now.subtract(const Duration(hours: 3)), 'Cleared Vasudev Castings shipment')],
+      tools: const [ToolPermission(name: 'Carrier feeds', scope: 'read'), ToolPermission(name: 'Weather advisories', scope: 'read'), ToolPermission(name: 'Notify ops', scope: 'act')],
+      activity: [ActivityEntry(time: now.subtract(const Duration(minutes: 22)), text: 'Flagged Meridian ETA slip: +6h'), ActivityEntry(time: now.subtract(const Duration(hours: 3)), text: 'Cleared Vasudev Castings shipment')],
     ),
     AiEmployee(
       id: 'schedule-recon', name: 'Lumen', role: 'Schedule & Reconciliation', status: EmployeeStatus.active,
       currentFocus: 'Reconciling 12 goods receipts vs dispatch notes', tasksCompletedToday: 18, openCases: 2,
-      tools: const [ToolPermission('WMS', 'act'), ToolPermission('Dispatch notes', 'read')],
-      activity: [ActivityEntry(now.subtract(const Duration(minutes: 15)), 'Matched 9 of 12 receipts; 3 flagged for review')],
+      tools: const [ToolPermission(name: 'WMS', scope: 'act'), ToolPermission(name: 'Dispatch notes', scope: 'read')],
+      activity: [ActivityEntry(time: now.subtract(const Duration(minutes: 15)), text: 'Matched 9 of 12 receipts; 3 flagged for review')],
     ),
     AiEmployee(
       id: 'procurement', name: 'Corvin', role: 'Procurement Coordination', status: EmployeeStatus.active,
       currentFocus: 'Drafting alternate supplier quote request', tasksCompletedToday: 5, openCases: 1,
-      tools: const [ToolPermission('Supplier directory', 'read'), ToolPermission('RFQ drafts', 'write')],
-      activity: [ActivityEntry(now.subtract(const Duration(minutes: 55)), 'Awaiting approval: alternate RFQ to 3 suppliers')],
+      tools: const [ToolPermission(name: 'Supplier directory', scope: 'read'), ToolPermission(name: 'RFQ drafts', scope: 'write')],
+      activity: [ActivityEntry(time: now.subtract(const Duration(minutes: 55)), text: 'Awaiting approval: alternate RFQ to 3 suppliers')],
     ),
     AiEmployee(
       id: 'production-impact', name: 'Sable', role: 'Production Impact', status: EmployeeStatus.idle,
       currentFocus: 'Model refreshed 06:00, standing by', tasksCompletedToday: 2, openCases: 0,
-      tools: const [ToolPermission('Line throughput model', 'read'), ToolPermission('Impact reports', 'write')],
-      activity: [ActivityEntry(now.subtract(const Duration(hours: 3, minutes: 5)), 'Published overnight impact assessment: -2.1% shift output')],
+      tools: const [ToolPermission(name: 'Line throughput model', scope: 'read'), ToolPermission(name: 'Impact reports', scope: 'write')],
+      activity: [ActivityEntry(time: now.subtract(const Duration(hours: 3, minutes: 5)), text: 'Published overnight impact assessment: -2.1% shift output')],
     ),
   ];
 }
@@ -208,8 +208,8 @@ List<WorkCase> _seedCases() => [
 ];
 
 List<OpsAlert> _seedAlerts() => [
-  const OpsAlert(id: 'A-201', severity: Severity.critical, title: 'Meridian ETA slip vs line 2 batch', detail: 'Revised ETA 15:40 vs batch due 16:00. Case C-1041 awaiting expedite approval.', raised: DateTime(2026, 12, 1, 2, 14), acknowledged: false),
-  const OpsAlert(id: 'A-202', severity: Severity.warning, title: '3 goods-receipt mismatches on PO 88123', detail: 'Quantity mismatches at 3 of 12 lines. Reconciliation running in case C-1042.', raised: DateTime(2026, 12, 1, 6, 40), acknowledged: false),
-  const OpsAlert(id: 'A-203', severity: Severity.info, title: 'Overnight impact report published', detail: 'Sable: -2.1% shift output, mitigations applied. See reports.', raised: DateTime(2026, 12, 1, 6, 0), acknowledged: true),
-  const OpsAlert(id: 'A-204', severity: Severity.warning, title: 'NH-48 closure risk 22:00–04:00', detail: 'Two inbound shipments may need reroute. Cost decision blocked in C-1044.', raised: DateTime(2026, 12, 1, 9, 2), acknowledged: false),
+  OpsAlert(id: 'A-201', severity: Severity.critical, title: 'Meridian ETA slip vs line 2 batch', detail: 'Revised ETA 15:40 vs batch due 16:00. Case C-1041 awaiting expedite approval.', raised: DateTime(2026, 12, 1, 2, 14), acknowledged: false),
+  OpsAlert(id: 'A-202', severity: Severity.warning, title: '3 goods-receipt mismatches on PO 88123', detail: 'Quantity mismatches at 3 of 12 lines. Reconciliation running in case C-1042.', raised: DateTime(2026, 12, 1, 6, 40), acknowledged: false),
+  OpsAlert(id: 'A-203', severity: Severity.info, title: 'Overnight impact report published', detail: 'Sable: -2.1% shift output, mitigations applied. See reports.', raised: DateTime(2026, 12, 1, 6, 0), acknowledged: true),
+  OpsAlert(id: 'A-204', severity: Severity.warning, title: 'NH-48 closure risk 22:00–04:00', detail: 'Two inbound shipments may need reroute. Cost decision blocked in C-1044.', raised: DateTime(2026, 12, 1, 9, 2), acknowledged: false),
 ];

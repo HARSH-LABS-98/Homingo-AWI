@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide StepState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme.dart';
 import '../core/motion.dart';
@@ -131,7 +131,11 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final c = ref.watch(casesProvider).value?.firstWhere((x) => x.id == widget.caseId, orElse: () => null);
+    final availableCases = ref.watch(casesProvider).value ?? const <WorkCase>[];
+    WorkCase? c;
+    for (final item in availableCases) {
+      if (item.id == widget.caseId) { c = item; break; }
+    }
     if (c == null) {
       return const Padding(padding: EdgeInsets.all(AwiSpacing.xl), child: EmptyState(title: 'Case unavailable', hint: 'It may have been closed or changed.'));
     }
