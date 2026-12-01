@@ -1,6 +1,6 @@
 # AWI — Agentic Workforce Intelligence
 
-A cloud-based AI workforce for business operations. First industry: automotive manufacturing & suppliers.
+A cloud-based AI workforce for business operations. First industry: automotive manufacturing & suppliers
 
 Five AI employees run proactive monitoring, investigations, case coordination, approvals and operational reporting.
 Native Flutter apps (Android phone, tablet, desktop) stay in sync with the cloud; employees keep working when apps are closed.
