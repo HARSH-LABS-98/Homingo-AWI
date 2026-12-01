@@ -59,12 +59,12 @@ class CasesScreen extends ConsumerWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(selectedCase.id + '  |  ' + selectedCase.department, style: Theme.of(context).textTheme.labelSmall),
+                          Text(c.id + '  |  ' + c.department, style: Theme.of(context).textTheme.labelSmall),
                           const SizedBox(height: 2),
                           Text(c.title, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: AwiColors.ink)),
                         ])),
                         const SizedBox(width: 8),
-                        StatusChip.fromCase(selectedCase.status),
+                        StatusChip.fromCase(c.status),
                       ]),
                       if (c.slaNote != null) ...[
                         const SizedBox(height: AwiSpacing.sm),
@@ -136,22 +136,11 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
     for (final item in availableCases) {
       if (item.id == widget.caseId) { c = item; break; }
     }
-    if (c == null) {
-      return const Padding(
-        padding: EdgeInsets.all(AwiSpacing.xl),
-        child: EmptyState(
-          title: 'Case unavailable',
-          hint: 'It may have been closed or changed.',
-        ),
-      );
-    }
-
-    // Capture the promoted non-null value before using it in button callbacks.
-    // Dart cannot promote the mutable nullable local `c` inside closures.
     final selectedCase = c;
-    final approvalIndex = selectedCase.steps.indexWhere(
-      (step) => step.state == StepState.awaitingApproval,
-    );
+    if (selectedCase == null) {
+      return const Padding(padding: EdgeInsets.all(AwiSpacing.xl), child: EmptyState(title: 'Case unavailable', hint: 'It may have been closed or changed.'));
+    }
+    final approvalIndex = selectedCase.steps.indexWhere((s) => s.state == StepState.awaitingApproval);
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.72,
