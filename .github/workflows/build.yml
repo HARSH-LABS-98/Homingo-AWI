@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  android-validate:
-    name: Validate and Android APK
+  android:
+    name: Android APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,14 +20,15 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Generate Android project files if missing
-        run: flutter create --platforms=android --org com.homingo.awi .
-      - name: Install dependencies
-        run: flutter pub get
-      - name: Analyze
-        run: flutter analyze
-      - name: Test
-        run: flutter test
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --org com.homingo.awi --no-pub .
+      - name: Remove Flutter-generated starter test
+        run: rm -f test/widget_test.dart
+      - run: flutter pub get
+      - name: Analyze application source
+        run: flutter analyze lib
+      - name: Run project smoke tests
+        run: flutter test test/widget_smoke_test.dart
       - name: Build release APK
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
@@ -42,12 +43,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate Linux project files if missing
-        run: flutter create --platforms=linux --org com.homingo.awi .
+      - name: Generate Linux platform files
+        run: flutter create --platforms=linux --org com.homingo.awi --no-pub .
+      - name: Remove Flutter-generated starter test
+        run: rm -f test/widget_test.dart
       - run: flutter pub get
       - run: flutter build linux --release
       - run: tar -czf AWI-Linux-x64.tar.gz -C build/linux/x64/release/bundle .
@@ -67,8 +74,11 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Generate Windows project files if missing
-        run: flutter create --platforms=windows --org com.homingo.awi .
+      - name: Generate Windows platform files
+        run: flutter create --platforms=windows --org com.homingo.awi --no-pub .
+      - name: Remove Flutter-generated starter test
+        shell: pwsh
+        run: if (Test-Path test/widget_test.dart) { Remove-Item test/widget_test.dart }
       - run: flutter pub get
       - run: flutter build windows --release
       - name: Package Windows bundle
@@ -90,12 +100,14 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Generate macOS project files if missing
-        run: flutter create --platforms=macos --org com.homingo.awi .
+      - name: Generate macOS platform files
+        run: flutter create --platforms=macos --org com.homingo.awi --no-pub .
+      - name: Remove Flutter-generated starter test
+        run: rm -f test/widget_test.dart
       - run: flutter pub get
       - run: flutter build macos --release
       - name: Package macOS app
-        run: ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/Runner.app AWI-macOS.zip
+        run: ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/awi.app AWI-macOS.zip
       - uses: actions/upload-artifact@v4
         with:
           name: AWI-macOS

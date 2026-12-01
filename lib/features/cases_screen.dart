@@ -136,11 +136,10 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
     for (final item in availableCases) {
       if (item.id == widget.caseId) { c = item; break; }
     }
-    final selectedCase = c;
-    if (selectedCase == null) {
+    if (c == null) {
       return const Padding(padding: EdgeInsets.all(AwiSpacing.xl), child: EmptyState(title: 'Case unavailable', hint: 'It may have been closed or changed.'));
     }
-    final approvalIndex = selectedCase.steps.indexWhere((s) => s.state == StepState.awaitingApproval);
+    final approvalIndex = c.steps.indexWhere((s) => s.state == StepState.awaitingApproval);
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.72,
@@ -151,15 +150,15 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
           children: [
             Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(selectedCase.id + '  |  ' + selectedCase.department, style: Theme.of(context).textTheme.labelSmall),
+                Text(c.id + '  |  ' + c.department, style: Theme.of(context).textTheme.labelSmall),
                 const SizedBox(height: 4),
-                Text(selectedCase.title, style: Theme.of(context).textTheme.titleLarge),
+                Text(c.title, style: Theme.of(context).textTheme.titleLarge),
               ])),
-              StatusChip.fromCase(selectedCase.status),
+              StatusChip.fromCase(c.status),
             ]),
             const SizedBox(height: AwiSpacing.lg),
-            for (final (i, s) in selectedCase.steps.indexed) _StepTile(step: s, index: i),
-            if (selectedCase.status == CaseStatus.needsApproval && approvalIndex != -1) ...[
+            for (final (i, s) in c.steps.indexed) _StepTile(step: s, index: i),
+            if (c.status == CaseStatus.needsApproval && approvalIndex != -1) ...[
               const SizedBox(height: AwiSpacing.md),
               Row(children: [
                 Expanded(child: FilledButton.icon(
@@ -168,7 +167,7 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
                     foregroundColor: AwiColors.bg,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: _busy ? null : () => _decide(selectedCase, approvalIndex, true),
+                  onPressed: _busy ? null : () => _decide(c, approvalIndex, true),
                   icon: const Icon(Icons.check),
                   label: const Text('Approve step'),
                 )),
@@ -179,7 +178,7 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
                     side: BorderSide(color: AwiColors.critical.withOpacity(0.5)),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: _busy ? null : () => _decide(selectedCase, approvalIndex, false),
+                  onPressed: _busy ? null : () => _decide(c, approvalIndex, false),
                   icon: const Icon(Icons.close),
                   label: const Text('Reject'),
                 )),
