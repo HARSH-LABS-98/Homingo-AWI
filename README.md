@@ -1,33 +1,38 @@
 # AWI — Agentic Workforce Intelligence
 
-A cloud-based AI workforce for business operations. First industry: automotive manufacturing & suppliers
+A cloud-based AI workforce for business operations. First industry: automotive manufacturing and suppliers.
 
-Five AI employees run proactive monitoring, investigations, case coordination, approvals and operational reporting.
-Native Flutter apps (Android phone, tablet, desktop) stay in sync with the cloud; employees keep working when apps are closed.
+## Current phase: frontend verification
 
-## Status
+The Flutter screens currently use clearly labelled sample data through `lib/data/awi_repository.dart`. This is a frontend prototype, not a connected AI workforce. Backend services, persistent storage, authentication, live monitoring and real employee execution are not implemented yet.
 
-Frontend implementation phase. All screens run on clearly labelled sample data behind a clean repository interface
-(`lib/data/awi_repository.dart`). No mock data pretends to be live; backend contracts land in phase 2.
+## Local development
 
-## Run
+Install Flutter stable, then run:
 
 ```bash
+flutter create --platforms=android,windows,linux,macos --org com.homingo.awi .
 flutter pub get
-flutter run -d <device>   # Android phone, tablet or desktop
 flutter analyze
 flutter test
+flutter run
 ```
 
-## Architecture
+The platform-generation command creates native host projects that are not included in this source archive. It preserves the existing Dart application source.
 
-- `lib/core` — theme tokens, motion system, routing, responsive shell
-- `lib/data` — models, repository interface + sample implementation, Riverpod providers
-- `lib/widgets` — shared glass surfaces, chips, tiles, skeletons
-- `lib/features` — dashboard, employees, cases, alerts, reports, settings
+## GitHub Actions builds
 
-## Rules honoured from the product handoff
+The workflow in `.github/workflows/build.yml` generates the required platform host project on the matching GitHub runner, validates the app, and builds Android release APK, Linux x64, Windows x64 and macOS packages.
 
-- Every visible control performs a real action with loading/success/error feedback and persisted (in-phase) state.
-- Consequential actions require approval by default.
-- No financial transactions, no ERP replacement in MVP.
+Download packages from the **Artifacts** section of a successful GitHub Actions run. CI artifacts expire after 14 days. Signing, notarisation and permanent GitHub Releases are later packaging tasks.
+
+## Source layout
+
+- `lib/core` — theme, motion, routing and app shell
+- `lib/data` — domain models, repository and sample data
+- `lib/widgets` — shared UI components
+- `lib/features` — dashboard, employees, cases, alerts, reports and settings
+
+## Important boundary
+
+The app does not currently connect to a backend. Sample actions and sample records must not be treated as real business operations. Consequential execution will require server-side authorization, human approval and audit records when the backend is implemented.

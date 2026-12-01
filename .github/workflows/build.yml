@@ -1,0 +1,93 @@
+name: AWI Multiplatform Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-linux:
+    name: Validate, Android APK and Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate missing native platform projects
+        run: flutter create --platforms=android,linux --org com.homingo.awi .
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze Dart code
+        run: flutter analyze
+      - name: Run widget tests
+        run: flutter test
+      - name: Build Android release APK
+        run: flutter build apk --release
+      - name: Build Linux desktop
+        run: flutter build linux --release
+      - name: Package Linux bundle
+        run: tar -czf AWI-Linux.tar.gz -C build/linux/x64/release/bundle .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AWI-Android-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AWI-Linux-x64
+          path: AWI-Linux.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Windows desktop
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Windows project
+        run: flutter create --platforms=windows --org com.homingo.awi .
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Package Windows bundle
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath AWI-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AWI-Windows-x64
+          path: AWI-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    name: macOS desktop
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate macOS project
+        run: flutter create --platforms=macos --org com.homingo.awi .
+      - run: flutter pub get
+      - run: flutter build macos --release
+      - name: Package macOS app
+        run: ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/Runner.app AWI-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AWI-macOS
+          path: AWI-macOS.zip
+          if-no-files-found: error
+          retention-days: 14
