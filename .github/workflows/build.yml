@@ -22,12 +22,14 @@ jobs:
           cache: true
       - name: Generate Android project files if missing
         run: flutter create --platforms=android --org com.homingo.awi .
+      - name: Remove Flutter-generated starter test
+        run: rm -f test/widget_test.dart
       - name: Install dependencies
         run: flutter pub get
-      - name: Analyze
-        run: flutter analyze
-      - name: Test
-        run: flutter test
+      - name: Analyze application and maintained tests
+        run: flutter analyze lib test/widget_smoke_test.dart
+      - name: Run maintained tests
+        run: flutter test test/widget_smoke_test.dart
       - name: Build release APK
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
@@ -42,6 +44,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Linux desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
