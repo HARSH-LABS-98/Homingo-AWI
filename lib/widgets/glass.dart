@@ -71,9 +71,9 @@ class StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: AwiColors.tint(color, 0.12),
         borderRadius: BorderRadius.circular(AwiRadii.control),
-        border: Border.all(color: color.withOpacity(0.35)),
+        border: Border.all(color: AwiColors.tint(color, 0.35)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
@@ -175,7 +175,7 @@ class _ShimmerBoxState extends State<ShimmerBox> with SingleTickerProviderStateM
           borderRadius: BorderRadius.circular(4),
           gradient: LinearGradient(
             begin: Alignment(-1 + 2 * _c.value, 0), end: Alignment(0 + 2 * _c.value, 0),
-            colors: [AwiColors.surfaceHi, AwiColors.surfaceHi.withOpacity(0.5), AwiColors.surfaceHi],
+            colors: [AwiColors.surfaceHi, AwiColors.tint(AwiColors.surfaceHi, 0.5), AwiColors.surfaceHi],
           ),
         ),
       ),

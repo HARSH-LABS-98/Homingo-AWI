@@ -78,6 +78,7 @@ class _SwitchTile extends StatelessWidget {
       Text(title, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: AwiColors.ink)),
       Text(subtitle, style: Theme.of(context).textTheme.labelSmall),
     ])),
-    Switch(value: value, onChanged: onChanged, activeColor: AwiColors.mist),
+    // Color comes from the app theme (colorScheme.primary = mist); no removed params used.
+    Switch(value: value, onChanged: onChanged),
   ]);
 }

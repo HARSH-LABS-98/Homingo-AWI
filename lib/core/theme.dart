@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens from docs/DESIGN.md. No ad-hoc colors anywhere else in the app.
-/// Kept deliberately to stable, version-safe ThemeData APIs so the build
-/// never depends on the user's exact Flutter minor version.
+/// Design tokens from docs/DESIGN.md. Stable, current Flutter APIs only:
+/// no removed withOpacity/activeColor/MaterialState APIs.
 class AwiColors {
   static const bg = Color(0xFF0C0F14);
   static const surface = Color(0xFF141922);
@@ -19,6 +18,9 @@ class AwiColors {
   static const critical = Color(0xFFC05B5B);
   static const warning = Color(0xFFC9973F);
   static const positive = Color(0xFF6FA98C);
+
+  /// Tint helper used across the app (replacement for removed withOpacity).
+  static Color tint(Color c, double a) => c.withValues(alpha: a);
 }
 
 class AwiSpacing {
@@ -56,11 +58,11 @@ class AwiTheme {
       textTheme: text,
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AwiColors.surface,
-        indicatorColor: AwiColors.mist.withOpacity(0.16),
+        indicatorColor: AwiColors.tint(AwiColors.mist, 0.16),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: AwiColors.bg,
-        indicatorColor: AwiColors.mist.withOpacity(0.16),
+        indicatorColor: AwiColors.tint(AwiColors.mist, 0.16),
         selectedIconTheme: const IconThemeData(color: AwiColors.mistBright),
         unselectedIconTheme: const IconThemeData(color: AwiColors.inkFaint),
       ),

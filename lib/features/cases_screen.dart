@@ -177,7 +177,7 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
                 Expanded(child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AwiColors.critical,
-                    side: BorderSide(color: AwiColors.critical.withOpacity(0.5)),
+                    side: BorderSide(color: AwiColors.tint(AwiColors.critical, 0.5)),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   onPressed: _busy ? null : () => _decide(c!, approvalIndex, false),

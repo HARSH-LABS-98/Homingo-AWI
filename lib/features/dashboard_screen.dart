@@ -13,7 +13,9 @@ class DashboardScreen extends ConsumerWidget {
     final dash = ref.watch(dashboardProvider);
     return RefreshIndicator(
       color: AwiColors.mist,
-      onRefresh: () async => ref.invalidate(dashboardProvider),
+      onRefresh: () async {
+        ref.invalidate(dashboardProvider);
+      },
       child: dash.when(
         loading: () => const _DashboardSkeleton(),
         error: (e, _) => const EmptyState(title: 'Could not load dashboard', hint: 'Pull to refresh — if this persists, the data service is unreachable.'),
@@ -105,7 +107,7 @@ class SampleDataBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
-      color: AwiColors.mist.withOpacity(0.10),
+      color: AwiColors.tint(AwiColors.mist, 0.10),
       borderRadius: BorderRadius.circular(AwiRadii.control),
       border: Border.all(color: AwiColors.mistDim),
     ),

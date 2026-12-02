@@ -58,7 +58,7 @@ class AppShell extends StatelessWidget {
               child: Container(
                 width: 36, height: 36,
                 decoration: BoxDecoration(
-                  color: AwiColors.mist.withOpacity(0.14),
+                  color: AwiColors.tint(AwiColors.mist, 0.14),
                   borderRadius: BorderRadius.circular(AwiRadii.control),
                   border: Border.all(color: AwiColors.glassBorder),
                 ),
