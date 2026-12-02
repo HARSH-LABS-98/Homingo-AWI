@@ -11,40 +11,41 @@ permissions:
   contents: read
 
 jobs:
-  android-validate:
+  android:
     name: Validate and Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate Android project files if missing
-        run: flutter create --platforms=android --org com.homingo.awi .
-      - name: Remove Flutter-generated starter test
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --project-name awi .
+      - name: Remove generated starter test
         run: rm -f test/widget_test.dart
       - name: Install dependencies
         run: flutter pub get
-      - name: Analyze application and maintained tests
-        run: flutter analyze lib test/widget_smoke_test.dart
-      - name: Run maintained tests
-        run: flutter test test/widget_smoke_test.dart
-      - name: Build release APK
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test
+      - name: Build APK
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: AWI-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          retention-days: 14
 
   linux:
     name: Linux desktop
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Install Linux desktop dependencies
+      - name: Install Linux build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
@@ -52,59 +53,65 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Generate Linux project files if missing
-        run: flutter create --platforms=linux --org com.homingo.awi .
+      - name: Generate Linux platform files
+        run: flutter create --platforms=linux --project-name awi .
+      - name: Remove generated starter test
+        run: rm -f test/widget_test.dart
       - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
       - run: flutter build linux --release
-      - run: tar -czf AWI-Linux-x64.tar.gz -C build/linux/x64/release/bundle .
       - uses: actions/upload-artifact@v4
         with:
-          name: AWI-Linux-x64
-          path: AWI-Linux-x64.tar.gz
+          name: AWI-Linux
+          path: build/linux/x64/release/bundle/
           if-no-files-found: error
-          retention-days: 14
 
   windows:
     name: Windows desktop
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate Windows project files if missing
-        run: flutter create --platforms=windows --org com.homingo.awi .
-      - run: flutter pub get
-      - run: flutter build windows --release
-      - name: Package Windows bundle
+      - name: Generate Windows platform files
+        run: flutter create --platforms=windows --project-name awi .
+      - name: Remove generated starter test
         shell: pwsh
-        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath AWI-Windows-x64.zip
+        run: if (Test-Path test/widget_test.dart) { Remove-Item test/widget_test.dart }
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build windows --release
       - uses: actions/upload-artifact@v4
         with:
-          name: AWI-Windows-x64
-          path: AWI-Windows-x64.zip
+          name: AWI-Windows
+          path: build/windows/x64/runner/Release/
           if-no-files-found: error
-          retention-days: 14
 
   macos:
     name: macOS desktop
     runs-on: macos-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate macOS project files if missing
-        run: flutter create --platforms=macos --org com.homingo.awi .
+      - name: Generate macOS platform files
+        run: flutter create --platforms=macos --project-name awi .
+      - name: Remove generated starter test
+        run: rm -f test/widget_test.dart
       - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
       - run: flutter build macos --release
-      - name: Package macOS app
-        run: ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/awi.app AWI-macOS.zip
       - uses: actions/upload-artifact@v4
         with:
           name: AWI-macOS
-          path: AWI-macOS.zip
+          path: build/macos/Build/Products/Release/awi.app
           if-no-files-found: error
-          retention-days: 14

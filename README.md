@@ -1,33 +1,30 @@
 # AWI — Agentic Workforce Intelligence
 
-A cloud-based AI workforce for business operations. First industry: automotive manufacturing & suppliers
+A Flutter multiplatform operations-console foundation for automotive manufacturing and supplier operations.
 
-Five AI employees run proactive monitoring, investigations, case coordination, approvals and operational reporting.
-Native Flutter apps (Android phone, tablet, desktop) stay in sync with the cloud; employees keep working when apps are closed.
+## Current release scope
 
-## Status
+This repository is a clean frontend foundation. It includes an overview dashboard, operational cases, five AI employee role definitions, alerts, demo reports, and workspace settings. Case approval and resolution actions update local in-memory demo state. No backend, authentication, live monitoring, ERP integration, or real AI agents are connected yet. Demo data is labelled in the interface.
 
-Frontend implementation phase. All screens run on clearly labelled sample data behind a clean repository interface
-(`lib/data/awi_repository.dart`). No mock data pretends to be live; backend contracts land in phase 2.
+## Requirements
 
-## Run
+- Flutter stable (CI installs the current stable release)
+- Dart SDK compatible with the Flutter stable release
+
+## Run locally
 
 ```bash
+flutter create --platforms=android,linux,windows,macos --project-name awi .
 flutter pub get
-flutter run -d <device>   # Android phone, tablet or desktop
 flutter analyze
 flutter test
+flutter run
 ```
 
-## Architecture
+## CI builds
 
-- `lib/core` — theme tokens, motion system, routing, responsive shell
-- `lib/data` — models, repository interface + sample implementation, Riverpod providers
-- `lib/widgets` — shared glass surfaces, chips, tiles, skeletons
-- `lib/features` — dashboard, employees, cases, alerts, reports, settings
+GitHub Actions creates each platform's Flutter runner files on its native hosted runner, then analyzes, tests and builds that target. Linux installs GTK 3 build dependencies before compilation. Android produces a release APK. Desktop artifacts are uploaded separately.
 
-## Rules honoured from the product handoff
+## API contract rule for backend phase
 
-- Every visible control performs a real action with loading/success/error feedback and persisted (in-phase) state.
-- Consequential actions require approval by default.
-- No financial transactions, no ERP replacement in MVP.
+Before backend implementation, define and review the OpenAPI contract, request/response schemas, nullable fields, authentication and error formats. Generate or validate client models from that contract. Do not invent endpoint names independently in Flutter and FastAPI.
