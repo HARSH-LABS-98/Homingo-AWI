@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide StepState;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme.dart';
 import '../core/motion.dart';
@@ -25,7 +25,9 @@ class CasesScreen extends ConsumerWidget {
         final filtered = filter == null ? list : list.where((c) => c.status == filter).toList();
         return RefreshIndicator(
           color: AwiColors.mist,
-          onRefresh: () async => ref.invalidate(casesProvider),
+          onRefresh: () async {
+            ref.invalidate(casesProvider);
+          },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AwiSpacing.xl),
@@ -131,25 +133,15 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final availableCases = ref.watch(casesProvider).value ?? const <WorkCase>[];
+    final casesAsync = ref.watch(casesProvider);
     WorkCase? c;
-    for (final item in availableCases) {
-      if (item.id == widget.caseId) { c = item; break; }
+    for (final x in casesAsync.value ?? const <WorkCase>[]) {
+      if (x.id == widget.caseId) c = x;
     }
     if (c == null) {
-      return const Padding(
-        padding: EdgeInsets.all(AwiSpacing.xl),
-        child: EmptyState(
-          title: 'Case unavailable',
-          hint: 'It may have been closed or changed.',
-        ),
-      );
+      return const Padding(padding: EdgeInsets.all(AwiSpacing.xl), child: EmptyState(title: 'Case unavailable', hint: 'It may have been closed or changed.'));
     }
-
-    // Make the nullable lookup explicit before using it in the widget tree
-    // and in callbacks. This prevents WorkCase? from leaking into closures.
-    final WorkCase selectedCase = c!;
-    final approvalIndex = selectedCase.steps.indexWhere((s) => s.state == StepState.awaitingApproval);
+    final approvalIndex = c.steps.indexWhere((s) => s.state == StepState.awaitingApproval);
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.72,
@@ -160,15 +152,15 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
           children: [
             Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(selectedCase.id + '  |  ' + selectedCase.department, style: Theme.of(context).textTheme.labelSmall),
+                Text(c.id + '  |  ' + c.department, style: Theme.of(context).textTheme.labelSmall),
                 const SizedBox(height: 4),
-                Text(selectedCase.title, style: Theme.of(context).textTheme.titleLarge),
+                Text(c.title, style: Theme.of(context).textTheme.titleLarge),
               ])),
-              StatusChip.fromCase(selectedCase.status),
+              StatusChip.fromCase(c.status),
             ]),
             const SizedBox(height: AwiSpacing.lg),
-            for (final (i, s) in selectedCase.steps.indexed) _StepTile(step: s, index: i),
-            if (selectedCase.status == CaseStatus.needsApproval && approvalIndex != -1) ...[
+            for (final (i, s) in c.steps.indexed) _StepTile(step: s, index: i),
+            if (c.status == CaseStatus.needsApproval && approvalIndex != -1) ...[
               const SizedBox(height: AwiSpacing.md),
               Row(children: [
                 Expanded(child: FilledButton.icon(
@@ -177,7 +169,7 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
                     foregroundColor: AwiColors.bg,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: _busy ? null : () => _decide(selectedCase, approvalIndex, true),
+                  onPressed: _busy ? null : () => _decide(c!, approvalIndex, true),
                   icon: const Icon(Icons.check),
                   label: const Text('Approve step'),
                 )),
@@ -188,7 +180,7 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
                     side: BorderSide(color: AwiColors.critical.withOpacity(0.5)),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: _busy ? null : () => _decide(selectedCase, approvalIndex, false),
+                  onPressed: _busy ? null : () => _decide(c!, approvalIndex, false),
                   icon: const Icon(Icons.close),
                   label: const Text('Reject'),
                 )),
@@ -211,17 +203,24 @@ class _StepTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color) = switch (step.state) {
-      StepState.done => (Icons.check_circle, AwiColors.positive),
-      StepState.awaitingApproval => (Icons.schedule, AwiColors.warning),
-      StepState.running => (Icons.autorenew, AwiColors.mist),
-      StepState.pending => (Icons.radio_button_unchecked, AwiColors.inkFaint),
-      StepState.failed => (Icons.error_outline, AwiColors.critical),
+    final icon = switch (step.state) {
+      StepState.done => Icons.check_circle,
+      StepState.awaitingApproval => Icons.schedule,
+      StepState.running => Icons.autorenew,
+      StepState.pending => Icons.radio_button_unchecked,
+      StepState.failed => Icons.error_outline,
+    };
+    final color = switch (step.state) {
+      StepState.done => AwiColors.positive,
+      StepState.awaitingApproval => AwiColors.warning,
+      StepState.running => AwiColors.mist,
+      StepState.pending => AwiColors.inkFaint,
+      StepState.failed => AwiColors.critical,
     };
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Motion.d(context, Motion.base),
-      curve: Interval((index / 6).clamp(0.0, 1.0), 1, curve: Motion.easeOut),
+      curve: Interval((index / 6).clamp(0.0, 1.0).toDouble(), 1, curve: Motion.easeOut),
       builder: (context, t, child) => Opacity(opacity: t, child: Transform.translate(offset: Offset(0, (1 - t) * 8), child: child)),
       child: Padding(
         padding: const EdgeInsets.only(bottom: AwiSpacing.md),

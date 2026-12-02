@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'dart:ui' show FontFeature, ImageFilter;
 import 'package:flutter/material.dart';
 import '../core/motion.dart';
 import '../core/theme.dart';
@@ -119,7 +119,7 @@ class _StatTileState extends State<StatTile> with SingleTickerProviderStateMixin
     return GlassCard(
       onTap: widget.onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text('$value',
+        Text(value.toString(),
             style: Theme.of(context).textTheme.headlineSmall!.copyWith(
                   color: widget.accent ?? AwiColors.ink,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -198,7 +198,7 @@ class _EntranceState extends State<Entrance> with SingleTickerProviderStateMixin
   @override
   void initState() {
     super.initState();
-    Future.delayed(Motion.stagger * widget.index.clamp(0, 8), () {
+    Future.delayed(Motion.stagger * widget.index.clamp(0, 8).toDouble(), () {
       if (mounted) _c.forward();
     });
   }
