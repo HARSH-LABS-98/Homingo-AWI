@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'app_shell.dart';
 import '../features/dashboard_screen.dart';

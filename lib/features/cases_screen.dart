@@ -137,9 +137,19 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
       if (item.id == widget.caseId) { c = item; break; }
     }
     if (c == null) {
-      return const Padding(padding: EdgeInsets.all(AwiSpacing.xl), child: EmptyState(title: 'Case unavailable', hint: 'It may have been closed or changed.'));
+      return const Padding(
+        padding: EdgeInsets.all(AwiSpacing.xl),
+        child: EmptyState(
+          title: 'Case unavailable',
+          hint: 'It may have been closed or changed.',
+        ),
+      );
     }
-    final approvalIndex = c.steps.indexWhere((s) => s.state == StepState.awaitingApproval);
+
+    // Make the nullable lookup explicit before using it in the widget tree
+    // and in callbacks. This prevents WorkCase? from leaking into closures.
+    final WorkCase selectedCase = c!;
+    final approvalIndex = selectedCase.steps.indexWhere((s) => s.state == StepState.awaitingApproval);
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.72,
@@ -150,15 +160,15 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
           children: [
             Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(c.id + '  |  ' + c.department, style: Theme.of(context).textTheme.labelSmall),
+                Text(selectedCase.id + '  |  ' + selectedCase.department, style: Theme.of(context).textTheme.labelSmall),
                 const SizedBox(height: 4),
-                Text(c.title, style: Theme.of(context).textTheme.titleLarge),
+                Text(selectedCase.title, style: Theme.of(context).textTheme.titleLarge),
               ])),
-              StatusChip.fromCase(c.status),
+              StatusChip.fromCase(selectedCase.status),
             ]),
             const SizedBox(height: AwiSpacing.lg),
-            for (final (i, s) in c.steps.indexed) _StepTile(step: s, index: i),
-            if (c.status == CaseStatus.needsApproval && approvalIndex != -1) ...[
+            for (final (i, s) in selectedCase.steps.indexed) _StepTile(step: s, index: i),
+            if (selectedCase.status == CaseStatus.needsApproval && approvalIndex != -1) ...[
               const SizedBox(height: AwiSpacing.md),
               Row(children: [
                 Expanded(child: FilledButton.icon(
@@ -167,7 +177,7 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
                     foregroundColor: AwiColors.bg,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: _busy ? null : () => _decide(c, approvalIndex, true),
+                  onPressed: _busy ? null : () => _decide(selectedCase, approvalIndex, true),
                   icon: const Icon(Icons.check),
                   label: const Text('Approve step'),
                 )),
@@ -178,7 +188,7 @@ class _CaseDetailSheetState extends ConsumerState<_CaseDetailSheet> {
                     side: BorderSide(color: AwiColors.critical.withOpacity(0.5)),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: _busy ? null : () => _decide(c, approvalIndex, false),
+                  onPressed: _busy ? null : () => _decide(selectedCase, approvalIndex, false),
                   icon: const Icon(Icons.close),
                   label: const Text('Reject'),
                 )),
